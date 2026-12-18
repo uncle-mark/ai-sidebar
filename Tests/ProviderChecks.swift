@@ -113,9 +113,9 @@ struct ProviderChecks {
         try keys.save("test-key", for: legacyID)
         let store = ModelStore(defaults: defaults, keys: keys)
         precondition(ModelProvider.allCases.map { ModelDraft(store: store, provider: $0).address } == [
-            "https://api.openai.com/v1", "https://api.anthropic.com/v1", "https://api.x.ai/v1",
             "https://api.deepseek.com/v1", "https://dashscope.aliyuncs.com/compatible-mode/v1",
-            "https://ark.cn-beijing.volces.com/api/v3", "https://api.moonshot.cn/v1", ""
+            "https://ark.cn-beijing.volces.com/api/v3", "https://api.moonshot.cn/v1",
+            "https://api.openai.com/v1", "https://api.anthropic.com/v1", "https://api.x.ai/v1", ""
         ])
         for (provider, suffix) in [(ModelProvider.anthropic, "/native"), (.anthropic, "/native/messages"),
                                     (.anthropic, "/override/chat/completions"), (.doubao, "/override"),

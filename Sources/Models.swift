@@ -3,7 +3,7 @@ import Security
 import Combine
 
 enum ModelProvider: String, Codable, CaseIterable {
-    case openAI, anthropic, xAI, deepSeek, qwen, doubao, kimi, custom
+    case deepSeek, qwen, doubao, kimi, openAI, anthropic, xAI, custom
 
     var title: String {
         switch self {
@@ -11,7 +11,7 @@ enum ModelProvider: String, Codable, CaseIterable {
         case .anthropic: return "Claude"
         case .xAI: return "Grok"
         case .deepSeek: return "DeepSeek"
-        case .qwen: return "QWen"
+        case .qwen: return "Qwen"
         case .doubao: return "Doubao"
         case .kimi: return "Kimi"
         case .custom: return "自定义"

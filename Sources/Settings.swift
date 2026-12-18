@@ -62,7 +62,7 @@ private struct DraftView: View {
                 Button("删除", action: remove)
                 if draft.busy { ProgressView().controlSize(.small) }
             }
-            if draft.verified { Text("✅ 已验证").font(.callout) }
+            if draft.verified { Text("✅ 验证通过").font(.callout) }
             if !draft.status.isEmpty { Text(draft.status).font(.callout).textSelection(.enabled) }
         }.disabled(draft.busy)
     }
@@ -94,18 +94,81 @@ private struct SettingsView: View {
     @AppStorage(SidebarAppearance.transparencyKey) private var transparency = SidebarAppearance.defaultTransparency
     @ObservedObject var state: SettingsState
 
+    private var transparencyPercent: Binding<Int> {
+        Binding(
+            get: { Int((transparency * 100).rounded()) },
+            set: { transparency = Double(min(100, max(0, $0))) / 100 }
+        )
+    }
+
     var body: some View {
-        TabView(selection: $state.tab) {
+        VStack(spacing: 12) {
+            HStack(spacing: 16) {
+                ForEach(Array(["通用", "模型"].enumerated()), id: \.offset) { index, title in
+                    let selected = state.tab == index
+                    Button { state.tab = index } label: {
+                        Text(title)
+                            .fontWeight(selected ? .semibold : .regular)
+                            .foregroundColor(selected ? Color.accentColor : .primary)
+                            .padding(.horizontal, 12)
+                            .frame(height: 36)
+                            .overlay(alignment: .bottom) {
+                                if selected {
+                                    Rectangle().fill(Color.accentColor).frame(height: 2)
+                                }
+                            }
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            tabContent.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }.padding().frame(minWidth: 440, minHeight: 320)
+    }
+
+    @ViewBuilder private var tabContent: some View {
+        if state.tab == 0 {
             VStack(alignment: .trailing) {
-                HStack {
-                    Slider(value: $transparency, in: 0...1, step: 0.01) { Text("侧边栏透明度") }
-                    Text(transparency.formatted(.percent)).monospacedDigit().frame(width: 48, alignment: .trailing)
+                GroupBox {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("侧边栏透明度").fontWeight(.medium)
+                            Spacer()
+                            HStack(spacing: 4) {
+                                TextField("", value: transparencyPercent, format: .number)
+                                    .textFieldStyle(.roundedBorder)
+                                    .multilineTextAlignment(.trailing)
+                                    .monospacedDigit()
+                                    .frame(width: 48)
+                                    .accessibilityLabel("侧边栏透明度百分比")
+                                Text("%").foregroundStyle(.secondary).accessibilityHidden(true)
+                            }
+                        }
+                        Slider(value: $transparency, in: 0...1, step: 0.01) { Text("侧边栏透明度") }
+                            .labelsHidden()
+                            .controlSize(.large)
+                        HStack {
+                            Text("0%")
+                            Spacer()
+                            Text("100%")
+                        }
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    }
+                    .padding(8)
                 }
                 Spacer()
-                Button("退出") { NSApp.terminate(nil) }
+                HStack {
+                    Text("[杭州易问科技](https://ewen.ltd/)版权所有（V1.0 2026.12）")
+                    Spacer()
+                    Button("重启", action: restart)
+                    Button("退出") { NSApp.terminate(nil) }
+                }
             }
             .padding()
-            .tabItem { Text("通用") }.tag(0)
+        } else {
             VStack(alignment: .leading) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -134,11 +197,29 @@ private struct SettingsView: View {
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(4)
                 }
-            }.padding().tabItem { Text("模型") }.tag(1)
-            Text("[杭州易问科技](https://ewen.ltd/)版权所有（V1.0 2026.12）")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .tabItem { Text("关于") }.tag(2)
-        }.padding().frame(minWidth: 440, minHeight: 320)
+            }.padding()
+        }
+    }
+
+    private func restart() {
+        let launcher = Process()
+        launcher.executableURL = URL(fileURLWithPath: "/bin/sh")
+        // Wait until the app releases its global shortcut before opening a fresh instance.
+        launcher.arguments = ["-c", """
+            while /bin/kill -0 "$1" 2>/dev/null; do
+                /bin/sleep 0.1
+            done
+            exec /usr/bin/open -n "$2"
+            """, "sidebar-restart", String(ProcessInfo.processInfo.processIdentifier), Bundle.main.bundlePath]
+        do {
+            try launcher.run()
+            NSApp.terminate(nil)
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "无法重启 AI-Sidebar"
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+        }
     }
 }
 
@@ -146,7 +227,7 @@ final class SettingsWindow {
     private let window: NSWindow
 
     init(store: ModelStore) {
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 500, height: 500),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 780),
                           styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         window.title = "设置"
         window.contentView = NSHostingView(rootView: SettingsView(state: SettingsState(store: store)))

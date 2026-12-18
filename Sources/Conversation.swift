@@ -167,8 +167,6 @@ final class Conversation: NSView {
         updateTransparency()
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(updateTransparency),
             name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
-        let title = NSTextField(labelWithString: "对话")
-        title.font = .systemFont(ofSize: 19, weight: .semibold)
         let close = NSButton(image: NSImage(systemSymbolName: "sidebar.right", accessibilityDescription: "收起侧边栏")!, target: self, action: #selector(hidePanel))
         close.isBordered = false
         close.toolTip = "收起侧边栏 (Esc)"
@@ -205,11 +203,11 @@ final class Conversation: NSView {
         input.focusChanged = { [weak box] focused in
             box?.layer?.borderColor = focused ? focusBorder : idleBorder
         }
-        for view in [title, close, gear, newChat, scroll, box] as [NSView] {
+        for view in [close, gear, scroll, box] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
-        for control in [picker, configure] {
+        for control in [picker, configure, newChat] {
             control.translatesAutoresizingMaskIntoConstraints = false
             box.addSubview(control)
         }
@@ -249,17 +247,18 @@ final class Conversation: NSView {
         input.dismiss = { [weak self] in self?.dismiss?() }
 
         NSLayoutConstraint.activate([
-            title.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
-            title.topAnchor.constraint(equalTo: topAnchor, constant: 18),
-            close.centerYAnchor.constraint(equalTo: title.centerYAnchor),
+            close.topAnchor.constraint(equalTo: topAnchor, constant: 18),
             close.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -18),
             gear.trailingAnchor.constraint(equalTo: close.leadingAnchor, constant: -12),
-            gear.centerYAnchor.constraint(equalTo: title.centerYAnchor),
-            newChat.trailingAnchor.constraint(equalTo: gear.leadingAnchor, constant: -12),
-            newChat.centerYAnchor.constraint(equalTo: title.centerYAnchor),
+            gear.centerYAnchor.constraint(equalTo: close.centerYAnchor),
+            newChat.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -8),
+            newChat.topAnchor.constraint(equalTo: box.topAnchor, constant: 8),
+            newChat.widthAnchor.constraint(equalToConstant: 24),
+            newChat.heightAnchor.constraint(equalToConstant: 24),
+            picker.heightAnchor.constraint(greaterThanOrEqualTo: newChat.heightAnchor),
             picker.topAnchor.constraint(equalTo: box.topAnchor, constant: 8),
             picker.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 8),
-            picker.trailingAnchor.constraint(lessThanOrEqualTo: box.trailingAnchor, constant: -8),
+            picker.trailingAnchor.constraint(lessThanOrEqualTo: newChat.leadingAnchor, constant: -8),
             pickerWidth,
             modelName.leadingAnchor.constraint(equalTo: picker.leadingAnchor, constant: 12),
             modelName.topAnchor.constraint(equalTo: picker.topAnchor, constant: 5),
@@ -270,7 +269,7 @@ final class Conversation: NSView {
             arrow.widthAnchor.constraint(equalToConstant: 12),
             configure.leadingAnchor.constraint(equalTo: picker.leadingAnchor),
             configure.centerYAnchor.constraint(equalTo: picker.centerYAnchor),
-            scroll.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 10),
+            scroll.topAnchor.constraint(equalTo: close.bottomAnchor, constant: 10),
             scroll.leadingAnchor.constraint(equalTo: leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: trailingAnchor),
             scroll.bottomAnchor.constraint(equalTo: box.topAnchor, constant: -12),
