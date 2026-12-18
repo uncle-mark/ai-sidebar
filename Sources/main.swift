@@ -32,6 +32,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     private let toggleItem = NSMenuItem()
     private var hotKey: EventHotKeyRef?
     private var handler: EventHandlerRef?
+    private var localClickMonitor: Any?
+    private var globalClickMonitor: Any?
     private var showing = false
     private var animation: Timer?
     private var resizedSize: NSSize?
@@ -87,6 +89,23 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         menu.addItem(withTitle: "退出", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q").target = NSApp
         status.menu = menu
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        localClickMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            self?.dismissOnOutsideClick(event)
+            return event
+        }
+        globalClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            self?.dismissOnOutsideClick(event)
+        }
+        setVisible(true)
+    }
+
+    private func dismissOnOutsideClick(_ event: NSEvent) {
+        guard showing, event.window !== panel else { return }
+        let location = event.locationInWindow
+        let screenLocation = event.window?.convertPoint(toScreen: location) ?? location
+        if !panel.frame.contains(screenLocation) {
+            setVisible(false)
+        }
     }
 
     private func registerShortcut() -> Bool {
@@ -181,6 +200,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
     func applicationWillTerminate(_ notification: Notification) {
         animation?.invalidate()
+        if let localClickMonitor { NSEvent.removeMonitor(localClickMonitor) }
+        if let globalClickMonitor { NSEvent.removeMonitor(globalClickMonitor) }
         if let hotKey { UnregisterEventHotKey(hotKey) }
         if let handler { RemoveEventHandler(handler) }
     }
