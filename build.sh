@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-app="对话侧边栏.app"
+app="AI-Sidebar.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Info.plist "$app/Contents/"
 cp Resources/AppIcon.icns "$app/Contents/Resources/"

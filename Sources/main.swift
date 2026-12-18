@@ -71,9 +71,9 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         let icon = Bundle.main.url(forResource: "AppIcon", withExtension: "icns")
             .flatMap { NSImage(contentsOf: $0) }
         icon?.size = NSSize(width: 22, height: 22)
-        icon?.accessibilityDescription = "对话侧边栏"
-        status.button?.image = icon ?? NSImage(systemSymbolName: "text.bubble", accessibilityDescription: "对话侧边栏")
-        status.button?.toolTip = "对话侧边栏"
+        icon?.accessibilityDescription = "AI-Sidebar"
+        status.button?.image = icon ?? NSImage(systemSymbolName: "text.bubble", accessibilityDescription: "AI-Sidebar")
+        status.button?.toolTip = "AI-Sidebar"
         let menu = NSMenu()
         toggleItem.title = "显示侧边栏"
         toggleItem.target = self

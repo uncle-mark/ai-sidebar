@@ -2,4 +2,8 @@
 .DS_Store
 
 # build.sh 生成的应用包
-/对话侧边栏.app/
+*.app
+
+.codex/
+.claude/
+.workbuddy/
